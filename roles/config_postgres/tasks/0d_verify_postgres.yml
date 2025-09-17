@@ -1,0 +1,13 @@
+# 0d_verify_postgres.yml
+---
+# Verify PostgreSQL
+- name: Verify PostgreSQL
+  postgresql_query:
+    login_db: postgres
+    query:
+    - SELECT version()
+    - SELECT current_database(),current_user
+  become_user: "{{ pgsql_user[0].name }}"
+  register: output
+- debug:
+    var: output.query_all_results

@@ -1,0 +1,60 @@
+Certificate Request:
+    Data:
+        Version: 1 (0x0)
+        Subject: CN = pgDBA
+        Subject Public Key Info:
+            Public Key Algorithm: rsaEncryption
+                RSA Public-Key: (2048 bit)
+                Modulus:
+                    00:cc:a9:c6:f1:03:22:50:0d:05:a9:77:7d:82:8d:
+                    ee:87:24:de:de:6f:66:cc:62:ca:8c:23:0d:1f:f7:
+                    dc:01:2d:db:d0:a5:88:53:16:0a:52:5d:66:3d:ec:
+                    1c:c1:fb:28:a7:21:83:50:02:b1:6a:6f:b8:b3:ba:
+                    59:7a:7d:cf:eb:63:49:40:d8:eb:da:43:bf:88:1e:
+                    88:00:dd:d9:a0:08:52:7c:79:45:a2:42:a6:68:80:
+                    cd:53:41:80:7b:4b:7d:dd:08:a5:51:8e:14:a9:49:
+                    29:33:74:fe:5a:1e:f6:7b:9f:18:ad:b4:b9:5f:13:
+                    17:9c:3e:91:fb:9d:2a:3d:20:37:51:df:a1:85:d8:
+                    0a:80:e8:53:84:a9:be:8f:f0:8e:19:58:48:7a:20:
+                    8a:91:47:89:a8:eb:c9:21:80:84:59:a7:79:07:27:
+                    e3:11:21:b5:51:2b:16:ff:ef:09:e4:e7:3e:48:9e:
+                    b1:5a:fb:a7:60:c0:24:9a:a8:86:4e:05:31:18:26:
+                    fd:0e:af:09:44:16:d7:b9:9b:25:05:eb:60:a4:6d:
+                    ae:8c:63:5c:63:a7:0c:04:a9:43:44:49:ad:a8:97:
+                    cb:d8:78:7b:26:67:a8:cf:42:9e:b7:0b:be:80:ec:
+                    c6:17:e1:63:b0:30:7f:05:1f:3a:bc:22:e8:e2:a4:
+                    aa:4f
+                Exponent: 65537 (0x10001)
+        Attributes:
+            a0:00
+    Signature Algorithm: sha256WithRSAEncryption
+         06:fc:44:73:2c:05:41:93:d9:fb:2e:a6:ae:4b:7a:bf:14:8a:
+         69:dd:13:de:39:7c:67:f3:6e:6d:03:9b:52:07:a9:80:ed:19:
+         f6:1b:c3:53:d5:c8:a7:b0:2f:a5:04:3c:9d:8e:b8:00:8e:29:
+         2a:55:a4:84:fd:ba:35:46:c4:ec:e1:c3:d2:62:c4:9b:4a:62:
+         f2:98:bb:59:50:cf:86:bd:05:dd:61:d2:fa:a9:c1:ce:32:45:
+         87:02:d2:bf:b9:9c:85:ce:54:48:e4:6e:24:74:76:9c:7d:78:
+         47:9c:80:f3:9c:14:d9:d7:69:83:04:c2:14:0a:31:ad:9c:1b:
+         c2:5c:4d:0f:92:d8:cb:35:7a:b0:fa:ea:48:e9:61:3e:90:99:
+         68:fd:d8:33:1d:7f:e0:84:4d:41:1f:45:83:16:d5:b0:66:da:
+         52:44:c5:14:a7:5d:f7:63:d1:e0:66:95:9a:86:6c:ff:22:b6:
+         5d:77:52:28:4a:6a:cd:88:ce:7b:24:07:ae:fc:90:ea:72:6b:
+         95:ba:37:6f:75:13:eb:df:73:84:d3:00:16:84:47:38:1b:fe:
+         2e:2c:cc:02:93:8f:4f:26:df:19:e0:6c:d8:3e:71:8f:14:81:
+         94:d4:db:89:31:1f:cf:12:65:08:ea:d5:be:b3:c0:06:1e:56:
+         7d:ca:c7:29
+-----BEGIN CERTIFICATE REQUEST-----
+MIICVTCCAT0CAQAwEDEOMAwGA1UEAwwFcGdEQkEwggEiMA0GCSqGSIb3DQEBAQUA
+A4IBDwAwggEKAoIBAQDMqcbxAyJQDQWpd32Cje6HJN7eb2bMYsqMIw0f99wBLdvQ
+pYhTFgpSXWY97BzB+yinIYNQArFqb7izull6fc/rY0lA2OvaQ7+IHogA3dmgCFJ8
+eUWiQqZogM1TQYB7S33dCKVRjhSpSSkzdP5aHvZ7nxittLlfExecPpH7nSo9IDdR
+36GF2AqA6FOEqb6P8I4ZWEh6IIqRR4mo68khgIRZp3kHJ+MRIbVRKxb/7wnk5z5I
+nrFa+6dgwCSaqIZOBTEYJv0OrwlEFte5myUF62Ckba6MY1xjpwwEqUNESa2ol8vY
+eHsmZ6jPQp63C76A7MYX4WOwMH8FHzq8IujipKpPAgMBAAGgADANBgkqhkiG9w0B
+AQsFAAOCAQEABvxEcywFQZPZ+y6mrkt6vxSKad0T3jl8Z/NubQObUgepgO0Z9hvD
+U9XIp7AvpQQ8nY64AI4pKlWkhP26NUbE7OHD0mLEm0pi8pi7WVDPhr0F3WHS+qnB
+zjJFhwLSv7mchc5USORuJHR2nH14R5yA85wU2ddpgwTCFAoxrZwbwlxND5LYyzV6
+sPrqSOlhPpCZaP3YMx1/4IRNQR9FgxbVsGbaUkTFFKdd92PR4GaVmoZs/yK2XXdS
+KEpqzYjOeyQHrvyQ6nJrlbo3b3UT699zhNMAFoRHOBv+LizMApOPTybfGeBs2D5x
+jxSBlNTbiTEfzxJlCOrVvrPABh5WfcrHKQ==
+-----END CERTIFICATE REQUEST-----

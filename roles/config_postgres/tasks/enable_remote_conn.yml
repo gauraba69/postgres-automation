@@ -1,0 +1,55 @@
+# enable_remote_conn.yml
+---
+# Add bind address for remote connection
+- name: Add bind address for remote connection
+  postgresql_set:
+    name: listen_addresses
+    value: "localhost, {{ pg_bind_ip }}"
+  register: set
+- debug:
+    msg: "{{ set.name }} {{ set.prev_val_pretty }} >> {{ set.value_pretty }} changed: {{ set.changed }} restart_req: {{ set.restart_required }}"
+
+- name: Restart PostgreSQL
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "pg_ctl -D {{data_dir}} restart -mf"
+    runCommand "pg_ctl -D {{data_dir}} status"
+    psql -e -c "SHOW listen_addresses"
+  register: output
+  when: (set.changed) and (set.restart_required)
+- debug:
+    var: output.stdout_lines
+  when: (set.changed) and (set.restart_required)
+
+- name: Modify pg_hba.conf
+  postgresql_pg_hba:
+    dest: "{{ data_dir }}/pg_hba.conf"
+    backup: true
+    contype: "{{ item.contype }}"
+    databases: "{{ item.databases }}"
+    users: "{{ item.users }}"
+    source: "{{ item.source }}"
+    method: "{{ item.method }}"
+    state: "{{ item.state }}"
+  loop: "{{ initial_hba_rules }}"
+
+- name: Reload PostgreSQL
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "pg_ctl -D {{ data_dir }} reload"
+    psql -e -c "SELECT * FROM pg_hba_file_rules"
+  register: output
+- debug:
+    var: output.stdout_lines
+
+# Change postgres user password
+- name: Change postgres user password
+  postgresql_user:
+    db: postgres
+    name: postgres
+    password: "{{ postgres_passwd }}"
+  register: passwd_change
+- debug:
+    var: passwd_change

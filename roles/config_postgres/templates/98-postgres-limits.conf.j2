@@ -1,0 +1,12 @@
+{{ pgsql_user[0].name }}  soft    nproc    131072
+{{ pgsql_user[0].name }}  hard    nproc    131072
+{{ pgsql_user[0].name }}  soft    nofile   131072
+{{ pgsql_user[0].name }}  hard    nofile   131072
+{{ pgsql_user[0].name }}  soft    stack    10240
+{{ pgsql_user[0].name }}  hard    stack    32768
+{{ pgsql_user[0].name }}  soft    core     unlimited
+{{ pgsql_user[0].name }}  hard    core     unlimited
+{{ pgsql_user[0].name }}  soft    data     unlimited
+{{ pgsql_user[0].name }}  hard    data     unlimited
+{{ pgsql_user[0].name }}  soft    memlock  unlimited
+{{ pgsql_user[0].name }}  hard    memlock  unlimited

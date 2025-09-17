@@ -1,0 +1,19 @@
+# 0c_post_install_config.yml
+---
+# Enable remote connection
+- name: Enable remote connection
+  tags: enable_remote_conn
+  import_tasks: enable_remote_conn.yml
+  become_user: "{{ pgsql_user[0].name }}"
+
+# Enable TLS for secure communication
+- name: Enable TLS for secure communication
+  tags: enable_tls
+  import_tasks: enable_tls.yml
+  become_user: "{{ pgsql_user[0].name }}"
+
+# Enable archiving
+- name: Enable archiving
+  tags: enable_archive
+  import_tasks: enable_archive.yml
+  become_user: "{{ pgsql_user[0].name }}"

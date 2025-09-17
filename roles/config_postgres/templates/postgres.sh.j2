@@ -1,0 +1,10 @@
+# Setting the appropriate ulimits for postgres user
+if [ $USER = "{{ pgsql_user[0].name }}" ]; then
+    if [ $SHELL = "/bin/ksh" ]; then
+       ulimit -u 16384
+       ulimit -n 65536
+    else
+       ulimit -u 16384 -n 65536
+    fi
+    umask 022
+fi

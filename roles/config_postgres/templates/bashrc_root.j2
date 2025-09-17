@@ -1,0 +1,39 @@
+{% extends 'bashrc.j2' %}
+{% block envvars %}
+export PG_VERSION={{ pg_version }}
+export PG_HOME={{ pg_home }}
+export PATH=$PATH:${PG_HOME}/bin
+
+export DATA_DIR={{ data_dir }}
+export ARCHIVE_DIR={{ archive_dir }}
+export BACKUP_DIR={{ backup_dir }}
+export LOG_DIR={{ log_dir }}
+export DBA_SCRIPT_DIR={{ dba_script_dir }}
+export DBA_SQL_DIR={{ dba_sql_dir }}
+
+export PGDATA=${DATA_DIR}
+{% endblock %}
+
+{% block aliases %}
+alias pgdata='cd ${PGDATA}'
+alias pgarchive='cd ${ARCHIVE_DIR}'
+alias pgbackup='cd ${BACKUP_DIR}'
+alias pglog='cd ${LOG_DIR}'
+alias scrd='cd ${DBA_SCRIPT_DIR}'
+alias sqld='cd ${DBA_SQL_DIR}'
+{% endblock %}
+
+{% block functions %}
+# -------------------------------------------------------------------
+# runCommand_su
+# To display the command along with the output and run as root
+# -------------------------------------------------------------------
+function runCommand_su()
+(
+    echo
+    CMD="$1"
+    USER="$2"
+    echo -e "-- ${CMD}\n"
+    su -c "${CMD}" ${USER}
+)
+{% endblock %}

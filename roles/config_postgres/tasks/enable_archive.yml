@@ -1,0 +1,100 @@
+# enable_archive.yml
+---
+# Get the status of WAL directory
+- stat:
+    path: "{{ data_dir }}/pg_wal"
+  register: wal_stat
+
+# Change WAL files location
+- name: Change WAL files location
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    if pg_isready 2> /dev/null; then
+        runCommand "pg_ctl -D {{data_dir}} stop -mf"
+    else
+        echo "PostgreSQL is already stopped"
+        echo
+    fi
+  register: output
+  when: wal_stat.stat.isdir is defined and wal_stat.stat.isdir
+- debug:
+    var: output.stdout_lines
+
+# Copy WAL files to new location
+- name: Copy WAL files to new location
+  copy:
+    src: "{{ data_dir }}/pg_wal"
+    dest: "{{ log_dir }}/"
+    remote_src: true
+  when: wal_stat.stat.isdir is defined and wal_stat.stat.isdir
+
+# Remove old WAL directory
+- name: Remove old WAL directory
+  file:
+    path: "{{data_dir}}/pg_wal"
+    state: absent
+  when: wal_stat.stat.isdir is defined and wal_stat.stat.isdir
+
+# Get the status of WAL directory
+- stat:
+    path: "{{ data_dir }}/pg_wal"
+  register: wal_stat
+
+# Create a symbolic link for the WAL directory
+- name: Create a symbolic link for the WAL directory
+  file:
+    src: "{{ log_dir }}/pg_wal"
+    dest: "{{ data_dir }}/pg_wal"
+    state: link
+    follow: false
+  when: wal_stat.stat.islnk is not defined
+
+# Start PostgreSQL and verify
+- name: Start PostgreSQL and verify
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    if ! pg_isready 2> /dev/null; then
+        runCommand "pg_ctl -D {{ data_dir }} start -mf"
+    else
+        echo "PostgreSQL is already started"
+        echo
+    fi
+    runCommand "ls -ldZ {{ data_dir }}/pg_wal"
+    runCommand "ls -lh {{ log_dir }}/pg_wal"
+  ignore_errors: true
+  register: output
+- debug:
+    var: output.stdout_lines
+
+# Set the archive parameters
+- name: Set the archive parameters
+  postgresql_set:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+  loop: "{{ archive_parameters }}"
+
+# Restart PostgreSQL and verify archive parameters
+- name: Restart PostgreSQL and verify archive parameters
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "pg_ctl -D {{ data_dir }} restart -mf"
+    psql -e -c "SELECT name, setting from pg_settings WHERE name LIKE 'archive%'"
+  register: output
+- debug:
+    var: output.stdout_lines
+
+# Verify archiving
+- name: Verify archiving
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    psql -e -c "SELECT pg_switch_wal()"
+    psql -e -c "SELECT pg_walfile_name(pg_switch_wal())"
+    logMsgS
+    runCommand "ls -lh {{ archive_dir }}"
+  register: output
+- debug:
+    var: output.stdout_lines

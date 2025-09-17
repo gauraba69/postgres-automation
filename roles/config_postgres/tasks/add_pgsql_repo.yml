@@ -1,0 +1,34 @@
+# add_pgsql_repo.yml
+---
+# Install required packages
+- name: Install required packages
+  dnf:
+    name:
+      - python3-psycopg2
+    state: present
+
+# Disable built-in PostgreSQL module
+- name: Disable built-in PostgreSQL module
+  shell: |
+    dnf -qy module disable postgresql
+  ignore_errors: true
+
+# Add the PostgreSQL repository
+- name: Add the PostgreSQL repository
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "dnf install {{ pg_repo }} -y"
+  ignore_errors: true
+
+# Verify the PostgreSQL repository
+- name: Verify the PostgreSQL repository
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "dnf info postgresql{{ pg_version }} -y"
+  ignore_errors: true
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines

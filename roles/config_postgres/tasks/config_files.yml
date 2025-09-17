@@ -1,0 +1,62 @@
+# config_files.yml
+---
+# *************************************************
+# Deploy DBA config files
+# *************************************************
+
+# Deploy pgdbaenv config file
+- name: Deploy pgdbaenv config file
+  tags: deploy_config_files, deploy_pgdbaenv
+  template:
+    backup: yes
+    src: "{{ item.src }}"
+    dest: "{{ item.dest}}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: pgdbaenv.j2, dest: "{{ dba_script_dir }}/pgdbaenv", mode: '0644' }
+  become_user: "{{ pgsql_user[0].name }}"
+
+# Create symbolic link for pgdbaenv
+- name: Create symbolic link for pgdbaenv
+  tags: deploy_config_files, deploy_pgdbaenv
+  file:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    state: link
+    follow: false
+  loop:
+    - { src: "{{ dba_script_dir }}/pgdbaenv", dest: /usr/local/bin/pgdbaenv }
+
+# *************************************************
+# Deploy login profiles
+# *************************************************
+
+# Deploy login profiles for root user
+- name: Deploy login profiles for root user
+  tags: deploy_login_profile, deploy_login_profile_root
+  blockinfile:
+    path: ~/.bashrc
+    block: "{{ lookup('template', 'bashrc_root.j2') }}"
+
+# Deploy login profiles for postgres user
+- name: Deploy login profiles for postgres user
+  tags: deploy_login_profile, deploy_login_profile_oracle
+  blockinfile:
+    path: ~/.bashrc
+    backup: yes
+    block: "{{ lookup('template', 'bashrc_postgres.j2') }}"
+  become_user: "{{ pgsql_user[0].name }}"
+
+# *************************************************
+# Deploy other files
+# *************************************************
+
+# Deploy PSQL config file
+- name: Deploy PSQL config file
+  tags: deploy_other_files, deploy_psqlrc
+  copy:
+    src: .psqlrc
+    dest: "~/"
+  become_user: "{{ pgsql_user[0].name }}"
+
+

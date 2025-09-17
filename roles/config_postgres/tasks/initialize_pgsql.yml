@@ -1,0 +1,115 @@
+# initialize_pgsql.yml
+---
+# Create the directory for postgresql service
+- name: Create the directory for postgresql service
+  file:
+    path: "{{ item.path }}"
+    state: "{{ item.state }}"
+  loop:
+    - { path: "/etc/systemd/system/postgresql-{{ pg_version }}.service.d", state: directory }
+    - { path: "/etc/systemd/system/postgresql-{{ pg_version }}.service.d/override.conf", state: touch }
+
+# Modify the override.conf for postgresql service
+- name: Modify the override.conf for postgresql service
+  copy:
+    dest: "/etc/systemd/system/postgresql-{{ pg_version }}.service.d/override.conf"
+    content: |
+      [Service]
+      Environment=PGDATA={{ data_dir }}
+
+# Verify override.conf
+- name: Verify override.conf
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "cat /etc/systemd/system/postgresql-{{ pg_version }}.service.d/override.conf"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
+
+# Reload systemd
+- name: Reload systemd
+  systemd_service:
+    daemon_reload: true
+
+# Check if the data directory is empty
+- name: Check if the data directory is empty
+  shell: |
+    ls -l {{ data_dir}} | wc -l
+  register: data_dir_cnt
+- name: Show the result
+  debug:
+    msg: "The data directory is not empty. Initialization will not be run."
+  when: data_dir_cnt.stdout != "1"
+- name: Show the result
+  debug:
+    msg: "The data directory is empty"
+  when: data_dir_cnt.stdout == "1"
+
+# Initialize the PostgreSQL data directory
+- name: Initialize the PostgreSQL data directory
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "postgresql-{{ pg_version }}-setup initdb"
+  when: data_dir_cnt.stdout == "1"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
+  when: data_dir_cnt.stdout == "1"
+
+# Verify the PostgreSQL data directory
+- name: Verify the PostgreSQL data directory
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "ls -lZ {{data_dir}}"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
+
+# Start and enable postgresql service
+- name: Start and enable postgresql service
+  systemd_service:
+    name: "postgresql-{{ pg_version }}"
+    state: started
+    enabled: true
+
+# Apply new SELinux file context to PostgreSQL directories
+- name: Apply new SELinux file context to PostgreSQL directories
+  shell: |
+    restorecon -RFv {{ data_dir }}
+    restorecon -RFv {{ archive_dir }}
+    restorecon -RFv {{ log_dir }}
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
+
+# Verify the postgresql service
+- name: Verify the postgresql service
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "systemctl status postgresql-{{ pg_version }}"
+    logMsgS "-- Using pg_ctl"
+    runCommand_su "pg_ctl -D {{ data_dir }} status" "{{ pgsql_user[0].name }}"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
+
+# Verify PostgreSQL
+- name: Verify PostgreSQL
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    psql -e -c "SELECT version()"
+  become_user: "{{ pgsql_user[0].name }}"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines

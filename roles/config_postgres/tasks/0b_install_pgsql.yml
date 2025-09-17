@@ -1,0 +1,17 @@
+# 0b_install_pgsql.yml
+---
+# Add the repository for PostgreSQL installation
+- name: Add the repository for PostgreSQL installation
+  tags: add_pgsql_repo
+  import_tasks: add_pgsql_repo.yml
+
+# Install PostgreSQL
+- name: Install PostgreSQL
+  tags: install_pgsql
+  import_tasks: install_pgsql.yml
+
+# Initialize PostgreSQL
+- name: Initialize PostgreSQL
+  tags: initialize_pgsql
+  import_tasks: initialize_pgsql.yml
+

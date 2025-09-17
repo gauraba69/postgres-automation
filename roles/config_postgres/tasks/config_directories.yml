@@ -1,0 +1,58 @@
+# config_directories.yml
+---
+# Set file system ownership and permission
+- name: Set file system ownership and permission
+  tags: set_fs_owner_perm
+  file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop: "{{ pgsql_filesystems }}"
+
+# Verify filesystem ownership and permission
+- name: Verify filesystem ownership and permission
+  tags: verify_fs_owner_perm
+  shell: |
+    ls -ld {{ pgsql_filesystems[0].path }}
+    ls -ld {{ pgsql_filesystems[1].path }}
+    ls -ld {{ pgsql_filesystems[2].path }}
+    ls -ld {{ pgsql_filesystems[3].path }}
+    ls -ld {{ pgsql_filesystems[4].path }}
+  register: command_output
+- debug:
+    var: command_output.stdout_lines
+
+# Create required directories for PostgreSQL installation
+- name: Create PostgreSQL directories
+  tags: crt_pg_dirs
+  file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop: "{{ pg_directories }}"
+  become_user: "{{ pgsql_user[0].name }}"
+
+# Create other required directories
+- name: Create other required directories
+  tags: crt_other_dirs
+  file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop: "{{ other_directories }}"
+  become_user: "{{ pgsql_user[0].name }}"
+
+# Verify PostgreSQL directories
+- name: Verify PostgreSQL directories
+  tags: verify_pg_dirs
+  shell: |
+    echo "-- PostgreSQL Directories --"
+    ls -ld {{ data_dir }} {{ archive_dir }} {{ backup_dir }} {{ log_dir }}
+    echo "-- Other Directories --"
+    ls -ld {{ install_base_dir }} {{ software_dir }} {{ dba_script_dir }} {{ dba_sql_dir }}
+  register: command_output
+- debug:
+    var: command_output.stdout_lines
+

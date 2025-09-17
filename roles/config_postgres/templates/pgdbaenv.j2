@@ -1,0 +1,50 @@
+# pgdbaenv
+
+# To set the environment for PostgreSQL
+
+export PATH=$HOME/.local/bin:$HOME/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+export PG_VERSION={{ pg_version }}
+export PG_HOME={{ pg_home }}
+export PATH=$PATH:${PG_HOME}/bin
+
+export DATA_DIR={{ data_dir }}
+export ARCHIVE_DIR={{ archive_dir }}
+export BACKUP_DIR={{ backup_dir }}
+export LOG_DIR={{ log_dir }}
+
+export PGDATA=${DATA_DIR}
+
+# DBA Functions
+
+# -------------------------------------------------------------------
+# runCommand
+# To display the command along with the output
+# -------------------------------------------------------------------
+function runCommand {
+    echo
+    CMD="$1"
+    echo -e "-- ${CMD}\n"
+    ${CMD}
+}
+
+# -------------------------------------------------------------------
+# runCommand_su
+# To display the command along with the output and run as root
+# -------------------------------------------------------------------
+function runCommand_su()
+(
+    echo
+    CMD="$1"
+    USER="$2"
+    echo -e "-- ${CMD}\n"
+    su -c "${CMD}" ${USER}
+)
+
+#===============================================================================
+# logMsgS
+# To write messages into STDOUT only
+#===============================================================================
+function logMsgS
+{
+    echo -e "$1"
+}

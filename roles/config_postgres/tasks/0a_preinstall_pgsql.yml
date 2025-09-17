@@ -1,0 +1,22 @@
+# 0a_preinstall_pgsql.yml
+---
+# Create OS user account for PostgreSQL installation
+- name: Create postgres user
+  tags: create_postgres_user
+  import_tasks: create_postgres_user.yml
+
+# Configure directories for PostgreSQL installation
+- name: Configure directories for PostgreSQL installation
+  tags: config_directories
+  import_tasks: config_directories.yml
+
+# Configure DBA and config files
+- name: Configure DBA and config files
+  tags: config_files
+  import_tasks: config_files.yml
+
+# Configure SELinux context to PostgreSQL directories
+- name: Configure SELinux context to PostgreSQL directories
+  tags: config_selinux
+  import_tasks: config_selinux.yml
+

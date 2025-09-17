@@ -1,0 +1,50 @@
+# enable_tls.yml
+---
+# Create a directory to store the SSL keys and certificates.
+- name: Create a directory to store the SSL keys and certificates.
+  file:
+    path: "{{ item.path }}"
+    state: "{{ item.state }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "/var/lib/pgsql/.keystore", state: directory, mode: '0700' }
+   
+# Copy SSL cerificate and key pair
+- name: Copy SSL cerificate and key pair
+  copy:
+    src: "{{ item }}"
+    dest: "/var/lib/pgsql/.keystore"
+    mode: '0400'
+  with_fileglob:
+    - ssl_keystore/*
+
+# Verify SSL cerificate and key pair
+- name: Verify SSL cerificate and key pair
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "ls -ld /var/lib/pgsql/.keystore"
+    runCommand "ls -l /var/lib/pgsql/.keystore"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
+
+# Modify the SSL parameters
+- name: Modify the SSL parameters
+  postgresql_set:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+  loop: "{{ ssl_parameters }}"
+
+# Reload PostgreSQL and verify SSL parameters
+- name: Reload PostgreSQL and verify SSL parameters
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "pg_ctl -D {{data_dir}} reload"
+    psql -e -c "SELECT name, setting from pg_settings WHERE name LIKE 'ssl%'"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines

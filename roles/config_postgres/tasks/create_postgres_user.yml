@@ -1,0 +1,49 @@
+# create_postgres_user.yml
+---
+# Create group for PostgreSQL installation
+- name: Create group for PostgreSQL installation
+  group:
+    name: "{{ item.name }}"
+    gid: "{{ item.gid }}"
+    state: present
+  loop: "{{ pgsql_group }}"
+
+# Create user for PostgreSQL installation
+- name: Create user for PostgreSQL installation
+  user:
+    name: "{{ item.name }}"
+    uid: "{{ item.uid }}"
+    group: "{{ item.group }}"
+    groups: "{{ item.groups | default(omit) }}"
+    state: present
+    create_home: yes
+  loop: "{{ pgsql_user }}"
+
+# Set shell limits for postgres user
+- name: Set shell limits for postgres user
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+  loop:
+    - { src: 98-postgres-limits.conf.j2, dest: /etc/security/limits.d/98-postgres-limits.conf }
+
+# Set ulimits for postgres user
+- name: Set ulimits for postgres user
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+  loop:
+    - { src: postgres.sh.j2, dest: /etc/profile.d/postgres.sh }
+
+# Verify PostgreSQL user
+- name: Verify PostgreSQL user
+  shell: |
+    id "{{ pgsql_user[0].name }}"
+    echo "-- /etc/security/limits.d/98-postgres-limits.conf"
+    cat /etc/security/limits.d/98-postgres-limits.conf
+    echo "-- /etc/profile.d/postgres.sh"
+    cat /etc/profile.d/postgres.sh
+  register: command_output
+- debug:
+    var: command_output.stdout_lines
+

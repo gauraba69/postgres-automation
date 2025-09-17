@@ -1,0 +1,47 @@
+# config_selinux.yml
+---
+# Configure SELinux context to PostgreSQL directories
+- name: Configure SELinux context to PostgreSQL directories
+  tags: config_selinux
+  sefcontext:
+    target: "{{ item.target }}"
+    setype: "{{ item.type }}"
+    state: "{{ item.state }}"
+  loop:
+    - { target: "{{ data_dir }}(/.*)?", type: 'postgresql_db_t', state: present }
+    - { target: '{{ data_dir }}/.*\.log', type: 'postgresql_log_t', state: present }
+    - { target: "{{ data_dir }}/data/log(/.*)?", type: 'postgresql_log_t', state: present }
+    - { target: "{{ data_dir }}/data/pg_log(/.*)?", type: 'postgresql_log_t', state: present }
+    - { target: "{{ data_dir }}/logfile(/.*)?", type: 'postgresql_log_t', state: present }
+    - { target: "{{ archive_dir }}(/.*)?", type: 'postgresql_db_t', state: present }
+    - { target: "{{ log_dir }}(/.*)?", type: 'postgresql_db_t', state: present }
+
+# Apply new SELinux file context to PostgreSQL directories
+- name: Apply new SELinux file context to PostgreSQL directories
+  tags: config_selinux
+  shell: |
+    restorecon -RFv {{ data_dir }}
+    restorecon -RFv {{ archive_dir }}
+    restorecon -RFv {{ log_dir }}
+  register: output
+- name: Show the output
+  tags: config_selinux_pg15
+  debug:
+    var: output.stdout_lines
+
+# Verify new SELinux configuration for PostgreSQL
+- name: Verify new SELinux configuration for PostgreSQL
+  tags: verify_selinux
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    logMsgS "-- List the SELinux file contexts --"
+    semanage fcontext -l | egrep -i '^SELinux|^/db(data|archive|log)'
+    logMsgS "-- Verify the PostgreSQL directories --"
+    runCommand "ls -ldZ {{ pgsql_filesystems[0].path }} {{ pgsql_filesystems[1].path }} {{ pgsql_filesystems[3].path }}"
+    runCommand "ls -lZ {{ pgsql_filesystems[0].path }} {{ pgsql_filesystems[1].path }} {{ pgsql_filesystems[3].path }}"
+  register: output
+- name: Show the output
+  tags: verify_selinux
+  debug:
+    var: output.stdout_lines

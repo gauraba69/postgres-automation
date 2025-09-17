@@ -1,0 +1,10 @@
+\set QUIET 1
+\set PROMPT1 '%033[1;32;1m%]%M%[%033[0m%]:%033[1;32;1m%]%>%[%033[0m%] %033[1;33;1m%]%n%[%033[0m%]@%033[1;36;1m%]%/%[%033[0m%]\n%R%#%x '
+\set PROMPT2 '%R%# '
+\pset null '[null]'
+\set COMP_KEYWORD_CASE upper
+--\timing
+\set HISTSIZE 2000
+\x auto
+\set VERBOSITY verbose
+\set QUIET 0

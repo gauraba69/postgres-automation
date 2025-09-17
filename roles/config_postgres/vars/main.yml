@@ -1,0 +1,110 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for 02_config_postgres
+
+# OS group and user for PostgreSQL
+pgsql_group:
+  - name: postgres
+    gid: 26
+
+pgsql_user:
+  - name: postgres
+    uid: 26
+    group: postgres
+
+# Filesystem mount points for PostgreSQL
+# /dbdata    - For data directory
+# /dbarchive - For archive directory
+# /dbbackup  - For database backups
+# /dblog     - For WAL files
+# /installs  - For DBA's working area
+pgsql_filesystems:
+  - path: /dbdata
+    owner: "{{ pgsql_user[0].name }}"
+    group: "{{ pgsql_group[0].name }}"
+    mode: "0755"
+  - path: /dbarchive
+    owner: "{{ pgsql_user[0].name }}"
+    group: "{{ pgsql_group[0].name }}"
+    mode: "0755"
+  - path: /dbbackup
+    owner: "{{ pgsql_user[0].name }}"
+    group: "{{ pgsql_group[0].name }}"
+    mode: "0755"
+  - path: /dblog
+    owner: "{{ pgsql_user[0].name }}"
+    group: "{{ pgsql_group[0].name }}"
+    mode: "0755"
+  - path: /installs
+    owner: "{{ pgsql_user[0].name }}"
+    group: "{{ pgsql_group[0].name }}"
+    mode: "0755"
+
+# PostgreSQL directories
+data_dir: "{{ pgsql_filesystems[0].path }}/pg{{ pg_version }}"
+archive_dir: "{{ pgsql_filesystems[1].path }}/pg{{ pg_version }}"
+backup_dir: "{{ pgsql_filesystems[2].path }}/pg{{ pg_version }}"
+log_dir: "{{ pgsql_filesystems[3].path }}/pg{{ pg_version }}"
+pg_home: "/usr/pgsql-{{ pg_version }}"
+pg_directories:
+  - path: "{{ data_dir }}"
+    mode: "0700"
+  - path: "{{ archive_dir }}"
+    mode: "0700"
+  - path: "{{ backup_dir }}"
+    mode: "0700"
+  - path: "{{ log_dir }}"
+    mode: "0700"
+
+# Other required directories
+install_base_dir: /installs/pgsql
+software_dir: "{{ install_base_dir }}/software"
+dba_script_dir: "{{install_base_dir}}/dba/scripts"
+dba_sql_dir: "{{install_base_dir}}/dba/sql"
+other_directories:
+  - path: "{{ install_base_dir }}"
+    mode: "0755"
+  - path: "{{ software_dir }}"
+    mode: "0755"
+  - path: "{{ dba_script_dir }}"
+    mode: "0755"
+  - path: "{{ dba_sql_dir }}"
+    mode: "0755"
+
+# PostgreSQL installation
+
+# Repository for PostgreSQL packages
+pg_repo: "https://download.postgresql.org/pub/repos/yum/reporpms/EL-$(rpm -E %{rhel})-x86_64/pgdg-redhat-repo-latest.noarch.rpm"
+# PostgreSQL packages to be installed
+pg_packages:
+  - { name: "postgresql{{ pg_version }}-server", state: present }
+  - { name: "postgresql{{ pg_version }}", state: present }
+  - { name: "postgresql{{ pg_version }}-contrib", state: present }
+
+# PostgreSQL configuration
+
+# Host IP address for PostgreSQL bind address
+pg_bind_ip: "{{ host_ip }}"
+pg_subnet: "{{ '.'.join(host_ip.split('.')[0:3]) + '.0/24' }}"
+# HBA configuration
+initial_hba_rules:
+  - contype: host
+    databases: all
+    users: all
+    source: "{{ pg_subnet }}"
+    method: scram-sha-256
+    state: present
+# Encrypted password for postgres user
+# Generated the password by creating test user with the intended password
+# and the retrieve the encrypted password from pg_authid view
+postgres_passwd: "SCRAM-SHA-256$4096:uvEUO29ixNOqAG7GnITVuQ==$yU1LavVL6zZBBPs3boD79T0GdkFy+CfZIVCDgxCQmFU=:vygmVB9h90R2hgtUF3n6FkC+kaCO7ZNG4BivQJJaKdc="
+# Parameters for TLS connection
+ssl_parameters:
+  - { name: "ssl", value: "on" }
+  - { name: "ssl_cert_file", value: "/var/lib/pgsql/.keystore/server_postgresql_cert.pem" }
+  - { name: "ssl_key_file", value: "/var/lib/pgsql/.keystore/server_postgresql_key.pem" }
+  - { name: "ssl_ca_file", value: "/var/lib/pgsql/.keystore/ca_root_cert.pem" }
+# Parameters for archiving
+archive_parameters:
+  - { name: "archive_mode", value: "on"}
+  - { name: "archive_command", value: "cp %p {{ archive_dir }}/%f"}

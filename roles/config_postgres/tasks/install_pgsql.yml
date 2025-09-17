@@ -1,0 +1,19 @@
+# install_pgsql.yml
+---
+# Install the PostgreSQL packages
+- name: Install the PostgreSQL packages
+  dnf:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+  loop: "{{ pg_packages }}"
+
+# Verify the PostgreSQL packages
+- name: Verify the PostgreSQL packages
+  shell: |
+    PATH=$PATH:/usr/local/bin
+    . pgdbaenv
+    runCommand "yum list installed postgresql*"
+  register: output
+- name: Show the output
+  debug:
+    var: output.stdout_lines
